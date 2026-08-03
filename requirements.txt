@@ -1,0 +1,5 @@
+#interface for the placement drives and recors of those atleast 10
+#how many applied for those and then for each placement drives list the students who have applied, and can admin can perform batch and single status operationmove them from applied->technical>hr>aptitute>placed or rejected
+#if placed then send candidates the offer_letter
+#they should have the choice of accepting and rejecting the offer_letter
+#once they accept then place their offer letter in the history of placed otherwise don't place

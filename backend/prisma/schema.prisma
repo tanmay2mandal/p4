@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum ApplicationStatus {
+  APPLIED
+  APTITUDE
+  TECHNICAL
+  HR
+  PLACED
+  REJECTED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+
+  student   Student?
+}
+
+model Student {
+  id          Int      @id @default(autoincrement())
+  rollNo      String  @unique
+  branch      String
+  cgpa        Float
+
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id])
+
+  applications Application[]
+  histories    PlacementHistory[]
+}
+
+model PlacementDrive {
+  id           Int      @id @default(autoincrement())
+
+  companyName  String
+  jobRole      String
+  package      Float
+  location     String
+
+  lastDate     DateTime
+
+  isActive     Boolean  @default(true)
+
+  applications Application[]
+}
+
+model Application {
+  id          Int      @id @default(autoincrement())
+
+  studentId   Int
+  driveId     Int
+
+  status      ApplicationStatus @default(APPLIED)
+
+  appliedAt   DateTime @default(now())
+
+  student     Student @relation(fields: [studentId], references: [id])
+
+  drive       PlacementDrive @relation(fields: [driveId], references: [id], onDelete:Cascade)
+
+  offer       OfferLetter?
+
+  @@unique([studentId, driveId])
+}
+
+model OfferLetter {
+
+  id             Int @id @default(autoincrement())
+
+  applicationId  Int @unique
+
+  pdfUrl         String
+
+  status         OfferStatus @default(PENDING)
+
+  createdAt      DateTime @default(now())
+
+  application     Application @relation(fields: [applicationId], references: [id])
+
+  history        PlacementHistory?
+}
+
+model PlacementHistory {
+
+  id          Int @id @default(autoincrement())
+
+  studentId   Int
+
+  offerId     Int @unique
+
+  company     String
+
+  role        String
+
+  package     Float
+
+  joined      Boolean @default(false)
+
+  student     Student @relation(fields: [studentId], references: [id])
+
+  offer        OfferLetter @relation(fields: [offerId], references: [id])
+}
